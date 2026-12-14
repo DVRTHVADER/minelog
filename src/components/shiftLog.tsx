@@ -1,8 +1,12 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
+
+type ShiftEntry = { id: number; date: string; truck: string; tonnes: number };
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("de-DE", { timeZone: "UTC" });
+}
 
 function ShiftLog() {
-  type ShiftEntry = { id: number; date: string; truck: string; tonnes: number };
   const [entries, setEntries] = useState<ShiftEntry[]>([]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -18,32 +22,41 @@ function ShiftLog() {
     e.currentTarget.reset();
   }
 
+  const total = entries.reduce((sum, entry) => sum + entry.tonnes, 0);
+
   return (
     <div>
+      <h1>Schichtprotokoll</h1>
       <form onSubmit={handleSubmit}>
         <label>
-          Log Entry:
-          <input name="date" type="date" />
-          <input name="truck" type="text" />
-          <input name="log" type="number" />
+          Datum
+          <input name="date" type="date" required />
         </label>
-        <button type="submit">Add log</button>
+        <label>
+          Fahrzeug
+          <input name="truck" type="text" placeholder="z. B. LKW 12" required />
+        </label>
+        <label>
+          Tonnen
+          <input name="log" type="number" min="0.01" step="any" required />
+        </label>
+        <button type="submit">Eintrag hinzufügen</button>
       </form>
-      <div>
-        <p>
-          Total Tonnes Moved:{" "}
-          {entries.reduce((total, entry) => total + entry.tonnes, 0)}
-        </p>
-      </div>
-      <div>
+
+      <p>Insgesamt bewegte Tonnen: {total.toLocaleString("de-DE")}</p>
+
+      {entries.length === 0 ? (
+        <p>Noch keine Einträge.</p>
+      ) : (
         <ul>
           {entries.map((entry) => (
             <li key={entry.id}>
-              {entry.date} - {entry.truck} - {entry.tonnes} tonnes
+              {formatDate(entry.date)} - {entry.truck} -{" "}
+              {entry.tonnes.toLocaleString("de-DE")} Tonnen
             </li>
           ))}
         </ul>
-      </div>
+      )}
     </div>
   );
 }
